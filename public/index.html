@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StorySpark — Story Starter Generator</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✦</div>
+        <div>
+          <h1 class="brand-title">StorySpark</h1>
+          <p class="brand-subtitle">Genre + 2 random objects &rarr; an intriguing opening paragraph</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="open-library-btn" class="btn btn-ghost" type="button" aria-label="Open saved and recent story starters">
+          <span class="btn-icon" aria-hidden="true">&#9733;</span>
+          <span>Saved &amp; History</span>
+          <span id="history-count-badge" class="count-pill">0</span>
+        </button>
+        <button id="theme-toggle-btn" class="btn btn-ghost" type="button" aria-label="Toggle dark mode">
+          <span id="theme-icon" aria-hidden="true">&#9789;</span>
+          <span id="theme-label">Midnight</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="studio-grid">
+      <!-- Left Column: Generator Controls -->
+      <section class="panel controls-panel" aria-label="Story Prompt Controls">
+        <div class="panel-section">
+          <div class="section-header">
+            <h2 class="section-title">1. Pick a Genre</h2>
+            <button id="random-genre-btn" class="link-btn" type="button">Surprise me</button>
+          </div>
+          <div id="genre-grid" class="genre-grid" role="radiogroup" aria-label="Story genres"></div>
+          <p id="genre-tagline" class="genre-tagline" aria-live="polite"></p>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-header">
+            <h2 class="section-title">2. Two Random Objects</h2>
+            <button id="roll-both-btn" class="btn btn-secondary btn-sm" type="button">
+              <span aria-hidden="true">&#9860;</span> Roll Both
+            </button>
+          </div>
+
+          <div class="objects-stack">
+            <!-- Object 1 Card -->
+            <div class="object-card" id="object-card-1">
+              <div class="object-card-top">
+                <span class="object-slot-label">Object I</span>
+                <span id="obj1-category" class="object-category">Relics &amp; Heirlooms</span>
+                <div class="object-card-actions">
+                  <button id="lock-obj1-btn" class="icon-btn" type="button" aria-pressed="false" title="Lock Object I">
+                    <span class="lock-icon" aria-hidden="true">&#128275;</span>
+                    <span class="sr-only">Lock Object I</span>
+                  </button>
+                  <button id="reroll-obj1-btn" class="icon-btn" type="button" title="Roll new Object I">
+                    <span aria-hidden="true">&#8635;</span>
+                    <span class="sr-only">Reroll Object I</span>
+                  </button>
+                </div>
+              </div>
+              <div class="object-input-row">
+                <input
+                  id="obj1-input"
+                  class="object-input"
+                  type="text"
+                  list="object-suggestions"
+                  placeholder="Type any object or roll..."
+                  aria-label="First story object"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <!-- Object 2 Card -->
+            <div class="object-card" id="object-card-2">
+              <div class="object-card-top">
+                <span class="object-slot-label">Object II</span>
+                <span id="obj2-category" class="object-category">Paper &amp; Secrets</span>
+                <div class="object-card-actions">
+                  <button id="lock-obj2-btn" class="icon-btn" type="button" aria-pressed="false" title="Lock Object II">
+                    <span class="lock-icon" aria-hidden="true">&#128275;</span>
+                    <span class="sr-only">Lock Object II</span>
+                  </button>
+                  <button id="reroll-obj2-btn" class="icon-btn" type="button" title="Roll new Object II">
+                    <span aria-hidden="true">&#8635;</span>
+                    <span class="sr-only">Reroll Object II</span>
+                  </button>
+                </div>
+              </div>
+              <div class="object-input-row">
+                <input
+                  id="obj2-input"
+                  class="object-input"
+                  type="text"
+                  list="object-suggestions"
+                  placeholder="Type any object or roll..."
+                  aria-label="Second story object"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+          </div>
+
+          <datalist id="object-suggestions"></datalist>
+          <p class="helper-hint">Tip: Lock one object to keep it, or type your own custom object directly.</p>
+        </div>
+
+        <div class="panel-section">
+          <h2 class="section-title">3. Narrative Voice</h2>
+          <div class="select-pair">
+            <label class="field-label">
+              <span>Hook Style</span>
+              <select id="hook-select" class="field-select"></select>
+            </label>
+            <label class="field-label">
+              <span>Point of View</span>
+              <select id="pov-select" class="field-select"></select>
+            </label>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <button id="generate-btn" class="btn btn-primary btn-lg" type="button">
+            <span>Generate Opening Paragraph</span>
+          </button>
+          <p class="shortcut-hint">Shortcuts: <kbd>R</kbd> roll objects &middot; <kbd>Ctrl</kbd>+<kbd>Enter</kbd> generate</p>
+        </div>
+      </section>
+
+      <!-- Right Column: Output Manuscript Stage -->
+      <section class="stage-column" aria-label="Generated Story Starter">
+        <article class="manuscript-card" id="manuscript-card">
+          <div class="manuscript-meta">
+            <div class="meta-badges">
+              <span id="out-genre-badge" class="genre-badge">Noir Mystery</span>
+              <span id="out-hook-badge" class="meta-chip">Discovery</span>
+              <span id="out-pov-badge" class="meta-chip">First Person</span>
+            </div>
+            <div class="meta-stats">
+              <span id="out-word-count" class="meta-stat">0 words</span>
+              <span id="out-seed" class="meta-stat mono">#000000</span>
+            </div>
+          </div>
+
+          <div class="object-pills-bar" aria-label="Objects woven into this paragraph">
+            <span class="pills-label">Woven objects:</span>
+            <span id="out-obj1-pill" class="object-pill"></span>
+            <span class="pills-plus" aria-hidden="true">+</span>
+            <span id="out-obj2-pill" class="object-pill"></span>
+          </div>
+
+          <blockquote id="opening-paragraph" class="opening-paragraph" aria-live="polite"></blockquote>
+
+          <div class="manuscript-actions">
+            <button id="copy-btn" class="btn btn-secondary" type="button">
+              <span aria-hidden="true">&#128203;</span>
+              <span id="copy-btn-text">Copy Paragraph</span>
+            </button>
+            <button id="variation-btn" class="btn btn-secondary" type="button" title="Generate a new opening with the same genre and objects">
+              <span aria-hidden="true">&#10024;</span>
+              <span>New Variation</span>
+            </button>
+            <button id="favorite-btn" class="btn btn-secondary" type="button" aria-pressed="false">
+              <span id="favorite-icon" aria-hidden="true">&#9734;</span>
+              <span id="favorite-text">Save Spark</span>
+            </button>
+            <button id="continue-btn" class="btn btn-accent" type="button">
+              <span aria-hidden="true">&#9998;</span>
+              <span>Continue Writing</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Follow-up Questions -->
+        <section class="sparks-card" aria-label="Story Sparks">
+          <div class="sparks-header">
+            <h2 class="section-title">Next-Beat Questions</h2>
+            <span class="sparks-sub">Use one to push into paragraph two</span>
+          </div>
+          <ul id="sparks-list" class="sparks-list"></ul>
+        </section>
+
+        <!-- Inline Continuation Studio -->
+        <section id="writer-panel" class="writer-card" hidden aria-label="Story Continuation Editor">
+          <div class="writer-header">
+            <div>
+              <h2 class="section-title">Continuation Draft</h2>
+              <p class="writer-sub">Starts with your generated opening&mdash;keep writing below.</p>
+            </div>
+            <div class="writer-tools">
+              <span id="draft-word-count" class="meta-stat">0 words</span>
+              <button id="copy-draft-btn" class="btn btn-secondary btn-sm" type="button">Copy Draft</button>
+              <button id="download-draft-btn" class="btn btn-secondary btn-sm" type="button">Export .md</button>
+              <button id="close-writer-btn" class="icon-btn" type="button" aria-label="Collapse draft editor">&times;</button>
+            </div>
+          </div>
+          <textarea
+            id="draft-textarea"
+            class="draft-textarea"
+            rows="9"
+            placeholder="Your opening paragraph appears here..."
+            aria-label="Story continuation draft"
+          ></textarea>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- Saved & History Slide-Over Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="library-drawer" class="drawer" aria-hidden="true" aria-label="Saved sparks and recent history">
+    <div class="drawer-header">
+      <h2>Sparks Archive</h2>
+      <button id="close-drawer-btn" class="icon-btn" type="button" aria-label="Close archive">&times;</button>
+    </div>
+
+    <div class="drawer-tabs" role="tablist">
+      <button id="tab-history" class="drawer-tab active" type="button" role="tab" aria-selected="true">Recent Rolls</button>
+      <button id="tab-favorites" class="drawer-tab" type="button" role="tab" aria-selected="false">Saved Favorites</button>
+    </div>
+
+    <div class="drawer-toolbar">
+      <input id="archive-search" class="archive-search" type="search" placeholder="Filter by genre or object..." aria-label="Filter archive" />
+      <button id="export-archive-btn" class="btn btn-secondary btn-sm" type="button">Export .md</button>
+      <button id="clear-archive-btn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+    </div>
+
+    <div id="archive-list" class="archive-list"></div>
+  </aside>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

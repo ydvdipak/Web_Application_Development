@@ -1,0 +1,18 @@
+{
+  "name": "story-starter-generator",
+  "version": "1.0.0",
+  "description": "Story Starter Generator: Pick a genre and 2 random objects to generate an intriguing opening paragraph.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/generator.test.js"
+  },
+  "keywords": [
+    "story-generator",
+    "creative-writing",
+    "web-app"
+  ],
+  "license": "MIT"
+}
